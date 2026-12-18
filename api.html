@@ -40,7 +40,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.0.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.1.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html">User guide</a><a href="api.html" aria-current="page">API overview</a><a href="changelog.html">Changelog</a><a href="https://assetstore.unity.com/packages/tools/utilities/footfall-playtest-heatmaps-by-exaweft-433938">Unity Asset Store</a></nav></div></header>
 <div class="layout">
 <aside aria-label="On this page"><a href="#recording">Recording</a>
@@ -59,12 +59,16 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <tr><td><code>Paused</code></td><td>While true, nothing is recorded and no session starts; an open session continues when it is set back to false. False at the start of every run.</td></tr>
 <tr><td><code>TesterLabel</code></td><td>A label saved with each session, such as &quot;Sam&quot;. Set by <code>-footfallTester &quot;Sam&quot;</code> on the command line. Applies from the next session.</td></tr>
 <tr><td><code>OutputFolder</code></td><td>Where session files go. Defaults to <code>Application.persistentDataPath/Footfall/Sessions</code>. Applies from the next session.</td></tr>
+<tr><td><code>SharedFolder</code></td><td>A second folder each session file is copied to when the session ends, such as a Dropbox, OneDrive or network folder. Empty (the default) copies nothing. Set by the project setting or <code>-footfallShare &quot;folder&quot;</code>; <code>~</code> and environment variables are expanded. Failed copies warn once per run and are retried at the next run.</td></tr>
+<tr><td><code>SetSessionTag(string key, string value)</code></td><td>Adds a tag to every event recorded from now on, until changed or removed; a null value removes it. An event's own tag with the same key wins. Allocates, so call it when the tag changes, not every frame.</td></tr>
+<tr><td><code>RemoveSessionTag(string key)</code>, <code>ClearSessionTags()</code></td><td>Remove one session tag, or all of them.</td></tr>
+<tr><td><code>SessionTags</code></td><td>The session tags in force now, in the order they were first set.</td></tr>
 <tr><td><code>MaxPositionSamples</code>, <code>MaxEvents</code></td><td>Caps per session, 100,000 samples and 20,000 events by default. Later records are dropped and the file notes the cap.</td></tr>
 <tr><td><code>IsEnabled</code></td><td>True when recording runs: in the Editor and development builds, and in release builds only with &quot;Record in release builds&quot; ticked. When false, every call does nothing (its arguments are still evaluated; wrap costly ones in <code>if (Heatmaps.IsEnabled)</code>).</td></tr>
 <tr><td><code>IsRecording</code>, <code>CurrentSessionPath</code></td><td>Whether a session file is open, and its path.</td></tr>
 <tr><td><code>LastSessionPath</code></td><td>The file of the last session that ended.</td></tr>
 <tr><td><code>SessionTime</code></td><td>Seconds of game time since the open session started.</td></tr>
-<tr><td><code>TesterArgument</code>, <code>DefaultMaxPositionSamples</code>, <code>DefaultMaxEvents</code></td><td>Constants: <code>&quot;-footfallTester&quot;</code>, 100,000 and 20,000.</td></tr>
+<tr><td><code>TesterArgument</code>, <code>SharedFolderArgument</code>, <code>DefaultMaxPositionSamples</code>, <code>DefaultMaxEvents</code></td><td>Constants: <code>&quot;-footfallTester&quot;</code>, <code>&quot;-footfallShare&quot;</code>, 100,000 and 20,000.</td></tr>
 </tbody></table></div>
 <h3 id="heatmaprecorder-component"><code>HeatmapRecorder</code> (component)</h3>
 <p>Records where its GameObject goes, as one track per session. Add Component &gt; Exaweft &gt; Footfall &gt; Heatmap Recorder.</p>
@@ -74,18 +78,26 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </tbody></table></div>
 <h3 id="heatmaptag-struct"><code>HeatmapTag</code> (struct)</h3>
 <p>A key and value pair, such as <code>enemy = bat</code>. Built with <code>new HeatmapTag(&quot;enemy&quot;, &quot;bat&quot;)</code> or converted from a tuple, <code>(&quot;enemy&quot;, &quot;bat&quot;)</code>. To record tags without allocating, keep a <code>HeatmapTag[]</code> and pass it to <code>Record</code>.</p>
+<h3 id="provinggroundbridge-static-class"><code>ProvingGroundBridge</code> (static class)</h3>
+<p>Tags records with the Proving Ground run going at the time, when Exaweft's Proving Ground is in the same project. Footfall has no reference to Proving Ground; it finds it by name.</p>
+<div class="table"><table><thead><tr><th>Member</th><th>Use</th></tr></thead><tbody>
+<tr><td><code>IsAvailable</code></td><td>Whether Proving Ground was found in this run of the game.</td></tr>
+<tr><td><code>Enabled</code></td><td>On by default. Set it to false to stop tagging records with runs (the run tags are removed).</td></tr>
+<tr><td><code>RunKey</code>, <code>LabelKey</code>, <code>BatchKey</code>, <code>PairKey</code></td><td>The session tag keys: <code>&quot;pg-run&quot;</code>, <code>&quot;pg-label&quot;</code>, <code>&quot;pg-batch&quot;</code> and <code>&quot;pg-pair&quot;</code>.</td></tr>
+</tbody></table></div>
 <h2 id="reading-session-files">Reading session files</h2>
 <p>For your own tools: these read the files Footfall writes.</p>
 <div class="table"><table><thead><tr><th>Type</th><th>Use</th></tr></thead><tbody>
 <tr><td><code>SessionFile</code></td><td><code>Read(path)</code> reads a session file; <code>Parse(text)</code> reads its text. Both return <code>SessionData</code>, and throw <code>SessionFormatException</code> for a file that isn't a Footfall session or uses a newer format. A file a game is still writing can be read as it stands. <code>Extension</code> is <code>&quot;.footfall&quot;</code>; <code>FormatVersion</code> is the newest format this version reads.</td></tr>
-<tr><td><code>SessionData</code></td><td>One session: <code>Header</code>, <code>Tracks</code>, <code>Positions</code>, <code>Events</code>, <code>Duration</code>, and how it ended (<code>EndReason</code>, <code>EndedCleanly</code>, <code>PositionsCapped</code>, <code>EventsCapped</code>, <code>Truncated</code>, <code>SkippedLines</code>).</td></tr>
+<tr><td><code>SessionData</code></td><td>One session: <code>Header</code>, <code>Tracks</code>, <code>Positions</code>, <code>Events</code>, <code>Duration</code>, and how it ended (<code>EndReason</code>, <code>EndedCleanly</code>, <code>PositionsCapped</code>, <code>EventsCapped</code>, <code>Truncated</code>, <code>SkippedLines</code>). <code>SessionTagChanges</code> lists when the session tags changed; <code>SessionTagsAt(time)</code> and <code>GetSessionTag(key, time)</code> give the session tags in force at a time.</td></tr>
+<tr><td><code>SessionTagChange</code></td><td><code>Time</code> and <code>Tags</code>: the full set of session tags from that time on.</td></tr>
 <tr><td><code>SessionHeader</code></td><td>Scene and scene path, build, Unity version, platform, tester label, start time, session ID and format version.</td></tr>
 <tr><td><code>SessionTrack</code></td><td>One recorder's track: <code>Id</code>, <code>Name</code>, <code>SampleInterval</code>.</td></tr>
 <tr><td><code>PositionSample</code></td><td><code>Track</code>, <code>Time</code> and <code>Position</code>.</td></tr>
 <tr><td><code>SessionEvent</code></td><td><code>Name</code>, <code>Time</code>, <code>Position</code> and <code>Tags</code>; <code>GetTag(key)</code> returns a tag's value, or null.</td></tr>
 </tbody></table></div>
 <p>The user guide's section 11 describes the file format itself.</p>
-<footer>Footfall 1.0.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Footfall 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>

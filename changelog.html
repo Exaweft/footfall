@@ -40,14 +40,34 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.0.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.1.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html">User guide</a><a href="api.html">API overview</a><a href="changelog.html" aria-current="page">Changelog</a><a href="https://assetstore.unity.com/packages/tools/utilities/footfall-playtest-heatmaps-by-exaweft-433938">Unity Asset Store</a></nav></div></header>
 <div class="layout">
-<aside aria-label="On this page"><a href="#1-0-0-not-yet-released">[1.0.0] - not yet released</a></aside>
+<aside aria-label="On this page"><a href="#1-1-0-2026-12-18">[1.1.0] - 2026-12-18</a>
+<a href="#1-0-0-2026-12-16">[1.0.0] - 2026-12-16</a></aside>
 <main>
 <h1 id="changelog">Changelog</h1>
 <p>All notable changes to Footfall are recorded here.</p>
-<h2 id="1-0-0-not-yet-released">[1.0.0] - not yet released</h2>
+<h2 id="1-1-0-2026-12-18">[1.1.0] - 2026-12-18</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>Session tags: <code>Heatmaps.SetSessionTag(&quot;difficulty&quot;, &quot;hard&quot;)</code> adds a tag to every event recorded from then on, until it is changed or removed (<code>RemoveSessionTag</code>, <code>ClearSessionTags</code>, <code>SessionTags</code>). An event's own tag with the same key wins. The Footfall panel's tag breakdown and filter pick them up like any other tag.</li>
+<li>The Sessions window filters by tag (<strong>Tag</strong> and <strong>=</strong>), counting both event tags and session tags, and a session's details list its session tags.</li>
+<li>Session files note when the session tags changed (a new <code>S</code> record), and <code>SessionData.SessionTagChanges</code>, <code>SessionTagsAt</code> and <code>GetSessionTag</code> read them back, so position samples can be matched to the tags in force when they were recorded. The format version stays 1: Footfall 1.0 reads 1.1 files, sees the tags on every event, and counts the <code>S</code> lines as skipped.</li>
+<li>Proving Ground bridge: when Exaweft's Proving Ground is in the same project, every event and position sample is tagged with the run going at the time (<code>pg-run</code>, <code>pg-label</code>, and <code>pg-batch</code> and <code>pg-pair</code> when set), so sessions, events and movement can be filtered by run. Nothing to set up, and no dependency: Footfall finds Proving Ground by name, whether either is installed from the Asset Store or the Package Manager. <code>ProvingGroundBridge.Enabled</code> turns it off.</li>
+<li>Comparison view: in the Footfall panel's Density card, <strong>Compare two groups</strong> shows where deaths, any event type or movement went up (red) or down (blue) from group A to group B, such as build 1.0 against 1.1, two testers, two days, or two values of a tag (a Proving Ground run label, say). Counts are per play, so a group with more playtesting doesn't win by volume: a play is a session, or one stretch of a session tag such as one run. A <strong>Min count</strong> leaves out cells with too few points to mean anything, stacked floors stay separate, and the panel names the biggest rise and fall and where they are. Top View and Export PNG work as for the heatmap.</li>
+<li>Shared folder: <strong>Project Settings &gt; Exaweft &gt; Footfall &gt; Shared folder</strong> (or the <code>-footfallShare</code> command-line argument, or <code>Heatmaps.SharedFolder</code>) names a second folder, such as a Dropbox, OneDrive or network folder, that each session file is copied to when the session ends, so testers' sessions reach the team without anyone fetching them. Sessions a crash cut off, or whose copy failed, are copied when the next run's first session starts. &quot;~&quot; and environment variables such as <code>%OneDrive%</code> are expanded on each tester's machine. Copies never overwrite a file, never leave half a file, run off the main thread (finishing before the game quits), and a failure logs one warning per run without ever throwing into the game. The setting is kept in <code>ProjectSettings/Footfall/Settings.json</code> and added only to builds that record (development builds, or release builds with &quot;Record in release builds&quot;).</li>
+<li>Demo sample: four more ready-made sessions, from the level's &quot;1.1&quot; tuning where the spike trap is fairer (the Demo Director's new <strong>Fairer Spikes</strong>), so the comparison view can be tried straight away: build 1.0 against 1.1 shows the spike trap blue. The README walks through it.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>The version is 1.1.0. Session files keep format version 1.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Export PNG</strong> in a project using the Linear colour space (as HDRP and URP projects do) saved Footfall's markers, trails and density paler than the Scene View showed them. They now match the Scene View in either colour space.</li>
+</ul>
+<h2 id="1-0-0-2026-12-16">[1.0.0] - 2026-12-16</h2>
 <h3 id="added">Added</h3>
 <ul>
 <li>Package skeleton: Runtime and Editor assemblies, EditMode test assembly, and <strong>Tools &gt; Exaweft &gt; Footfall &gt; About</strong>.</li>
@@ -82,7 +102,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </ul></li>
 <li><strong>Demo</strong> sample (<code>Samples/Demo</code>): &quot;The Crossing&quot;, a 3D level built from primitives in any render pipeline, simulated players that record trails and deaths, and eight ready-made sessions.</li>
 </ul>
-<footer>Footfall 1.0.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Footfall 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>

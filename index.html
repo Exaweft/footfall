@@ -40,7 +40,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.1.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Footfall<span>1.0.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html" aria-current="page">User guide</a><a href="api.html">API overview</a><a href="changelog.html">Changelog</a><a href="https://assetstore.unity.com/packages/tools/utilities/footfall-playtest-heatmaps-by-exaweft-433938">Unity Asset Store</a></nav></div></header>
 <div class="layout">
 <aside aria-label="On this page"><a href="#1-quick-start">1. Quick start</a>
@@ -60,16 +60,16 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <a href="#15-support">15. Support</a></aside>
 <main>
 <h1 id="footfall-user-guide">Footfall user guide</h1>
-<p>Footfall records where players move, die and trigger events during playtests, saves each session to a local file, and draws it in your Scene View: markers, trails, a density heatmap, and a comparison of two builds, testers or days that shows where things got better or worse. It works in the Editor's Play Mode and in development builds, and is off in release builds unless you turn it on.</p>
+<p>Footfall records where players move, die and trigger events during playtests, saves each session to a local file, and draws it in your Scene View: markers, trails and a density heatmap. It works in the Editor's Play Mode and in development builds, and is off in release builds unless you turn it on.</p>
 <ol>
 <li>Quick start: your first heatmap in about five minutes</li>
-<li>Recording events with <code>Heatmaps.Record</code>, session tags and Proving Ground runs</li>
+<li>Recording events with <code>Heatmaps.Record</code></li>
 <li>Recording movement with Heatmap Recorder</li>
 <li>Sessions: when they start and end, and where the files go</li>
-<li>Collecting sessions from testers, and the shared folder</li>
+<li>Collecting sessions from testers</li>
 <li>The Sessions window</li>
 <li>The Footfall panel in the Scene View</li>
-<li>Density heatmaps and comparing two groups</li>
+<li>Density heatmaps</li>
 <li>Replay, Top View and Export PNG</li>
 <li>Release builds and performance</li>
 <li>The session file format</li>
@@ -98,7 +98,7 @@ public class PlayerHealth : MonoBehaviour
 <li><strong>Play.</strong> Enter Play Mode, play for a minute and die a few times, then stop. Footfall saved the session to a file.</li>
 <li><strong>Look.</strong> Open <strong>Tools &gt; Exaweft &gt; Footfall &gt; Sessions</strong> and press <strong>Editor Sessions</strong>. Then, in the Scene View, turn on the <strong>Footfall</strong> panel: with the pointer over the Scene View, press the <strong>`</strong> key to open the Overlays menu and click <strong>Footfall</strong>. Your path shows as a trail and each death as a red marker. Tick <strong>Density</strong> and press <strong>Top View</strong> to see where deaths cluster.</li>
 </ol>
-<p>To try it without writing any code first, open the <strong>Demo</strong> sample (section 14): it comes with twelve ready-made sessions.</p>
+<p>To try it without writing any code first, open the <strong>Demo</strong> sample (section 14): it comes with eight ready-made sessions.</p>
 <p>No player yet, as in a new empty project? Add a Capsule, give it the Heatmap Recorder, and use this stand-in, which walks in a circle and dies every five seconds:</p>
 <pre><code class="language-csharp">using Exaweft.Footfall;
 using UnityEngine;
@@ -125,12 +125,6 @@ public class WalkAndDie : MonoBehaviour
 Heatmaps.Record(&quot;death&quot;, pos, &quot;enemy&quot;, &quot;bat&quot;);                       // one tag
 Heatmaps.Record(&quot;death&quot;, pos, (&quot;enemy&quot;, &quot;bat&quot;), (&quot;wave&quot;, &quot;3&quot;));      // any number of tags</code></pre>
 <p>Tags show when you click a marker, and the panel's <strong>Tags</strong> card counts events by any tag (deaths per wave, say) and can show only one value (section 7).</p>
-<p><strong>Session tags</strong> are tags added to every event from now on, so you set them once instead of on each call. Use them for whatever is true of the whole play for a while: the difficulty, the game mode, which variant of a level is loaded, or an A/B setting.</p>
-<pre><code class="language-csharp">Heatmaps.SetSessionTag(&quot;difficulty&quot;, &quot;hard&quot;);   // every later event carries difficulty = hard
-Heatmaps.SetSessionTag(&quot;difficulty&quot;, &quot;easy&quot;);   // changed mid-session: later events carry easy
-Heatmaps.RemoveSessionTag(&quot;difficulty&quot;);        // or ClearSessionTags() to remove them all</code></pre>
-<p>An event's own tag with the same key wins. Session tags last until you change them or the game run ends, across sessions. The file also notes when they changed, so movement can be split by them too (section 8). Setting a tag allocates a little, so set them when they change, not every frame.</p>
-<p><strong>Proving Ground runs.</strong> If Exaweft's Proving Ground is in the same project, Footfall tags every event and movement sample with the run going at the time: <code>pg-run</code> (the run's ID), <code>pg-label</code> (its label), and <code>pg-batch</code> and <code>pg-pair</code> when the run has them. You can then filter, break down and compare by run or label. There is nothing to set up, and neither product needs the other: Footfall finds Proving Ground by name, whether either was installed from the Asset Store or the Package Manager. To turn it off, set <code>ProvingGroundBridge.Enabled = false</code>.</p>
 <ul>
 <li>Calls can come from any script, at any time. If no session is open, the first call starts one.</li>
 <li>Calls do nothing in release builds (section 10), so you can leave them in your code.</li>
@@ -171,25 +165,14 @@ recorder.SampleInterval = 1f;</code></pre>
 <li>Ask them to send you the files in their sessions folder: <code>Application.persistentDataPath/Footfall/Sessions</code>. On Windows that is <code>%USERPROFILE%\AppData\LocalLow\&lt;company&gt;\&lt;product&gt;\Footfall\Sessions</code>.</li>
 <li>Put everyone's files in one folder and use <strong>Import Folder…</strong> in the Sessions window. Subfolders are included.</li>
 </ol>
-<p><strong>The shared folder</strong> saves step 3. In Project Settings &gt; Exaweft &gt; Footfall, set <strong>Shared folder</strong> to a folder every tester's machine can reach: a Dropbox or OneDrive folder you share with them, or a network folder. Each session file is then also copied there when the session ends, and you import that one folder.</p>
-<ul>
-<li><code>~</code> (the home folder) and environment variables such as <code>%OneDrive%</code> are expanded on each machine, so one setting such as <code>%OneDrive%/Playtest</code> suits everyone.</li>
-<li>The setting is saved in <code>ProjectSettings/Footfall/Settings.json</code> and added to builds that record (development builds, or release builds with recording on). Starting the game with <code>-footfallShare &quot;D:/Playtest&quot;</code> overrides it for that run, and <code>Heatmaps.SharedFolder</code> sets it from code.</li>
-<li>Sessions are still written to the usual folder first. A session that never ended (the game crashed) or whose copy failed is copied when the next session of a later run starts.</li>
-<li>Copies never overwrite a file and never leave half a file behind. They run off the main thread, so a slow network folder doesn't stall the game; when the game quits, they finish first.</li>
-<li>If the folder can't be written to, Footfall logs one warning per run and carries on; it never throws into the game.</li>
-<li>Play Mode sessions in the Editor are copied too, while the setting is set.</li>
-<li>Footfall itself sends nothing over the network: syncing the folder is up to Dropbox, OneDrive or your network.</li>
-</ul>
 <h2 id="6-the-sessions-window">6. The Sessions window</h2>
 <p><strong>Tools &gt; Exaweft &gt; Footfall &gt; Sessions</strong> lists the sessions you have loaded. Every session in the list is drawn in the Scene View, unless a filter hides it.</p>
 <ul>
 <li><strong>Import File…</strong> adds one <code>.footfall</code> file; <strong>Import Folder…</strong> adds every file in a folder and its subfolders.</li>
 <li><strong>Editor Sessions</strong> adds the sessions recorded in this Editor's Play Mode.</li>
 <li><strong>Reload</strong> reads every loaded file again; <strong>Clear</strong> empties the list. Files are never deleted.</li>
-<li><strong>Filters:</strong> Scene, Build, Tester, Has event (only sessions with that event), Tag and <strong>=</strong> (only sessions with that tag, on any event or as a session tag, and optionally that value) and a From–To date range. <strong>Reset</strong> shows them all. The line under the filters totals what's shown: sessions, testers, time played and deaths.</li>
+<li><strong>Filters:</strong> Scene, Build, Tester, Has event (only sessions with that event) and a From–To date range. <strong>Reset</strong> shows them all. The line under the filters totals what's shown: sessions, testers, time played and deaths.</li>
 <li><strong>Columns:</strong> Started, Scene, Tester, Build, Duration, Events, Deaths and Notes.</li>
-<li>A session's details list its session tags.</li>
 <li><strong>Notes</strong> flag sessions that ended without closing (the game stopped or crashed; data up to the last save is kept) or that reached a cap.</li>
 <li><strong>Right-click</strong> a session to replay it in the Scene View, show its file in Explorer or Finder, or remove it from the list. Double-click also replays it.</li>
 </ul>
@@ -222,17 +205,6 @@ recorder.SampleInterval = 1f;</code></pre>
 <tr><td>Plane</td><td>XZ (the ground of a 3D level), XY (a 2D level), or Auto: XY when every point has z = 0.</td></tr>
 </tbody></table></div>
 <p>The line below the settings says how many events fill how many cells, and the count in the busiest cell.</p>
-<h3 id="comparing-two-groups">Comparing two groups</h3>
-<p>Tick <strong>Compare two groups</strong> to see what changed between two sets of sessions, such as build 1.0 against 1.1: where deaths (or any event type, or movement) went up and where they went down.</p>
-<div class="table"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody>
-<tr><td>By</td><td>What the groups are: <strong>Build</strong>, <strong>Tester</strong>, <strong>Date</strong> (the day a session started) or <strong>Tag</strong>.</td></tr>
-<tr><td>Tag</td><td>When comparing by tag: which tag, such as <code>difficulty</code> or <code>pg-label</code>.</td></tr>
-<tr><td>A (before), B (after)</td><td>The two values to compare, such as builds <code>1.0</code> and <code>1.1</code>. Nothing is drawn until both are chosen.</td></tr>
-<tr><td>Min count</td><td>Leaves out squares with fewer points than this in A and B together, so one stray death doesn't read as a trend. Default 3.</td></tr>
-</tbody></table></div>
-<p>Red squares had more in B, blue squares fewer, and near-white about the same; the stronger the colour, the bigger the change, scaled to the largest change either way. Counts are <strong>per play</strong>, so a group that was played more doesn't win by volume. A play is one session, except when comparing by tag, where it is each stretch of a session with that tag value: a session holding ten Proving Ground runs counts as ten plays. The panel names each group's plays and rate, and the biggest rise and fall and where they are. Stacked floors stay separate, and Top View and Export PNG work as for the heatmap.</p>
-<p>The comparison is drawn in the density squares. <strong>Points</strong> and <strong>Trails</strong> still draw as usual, coloured by event type and by session, not by group, so turn them off for a clean comparison picture. To compare paths, use Replay to watch one play at a time.</p>
-<p>With only a few plays a group's rate rests on very little: one unlucky play moves a square a lot. Footfall shows averages, not statistical tests.</p>
 <h2 id="9-replay-top-view-and-export-png">9. Replay, Top View and Export PNG</h2>
 <ul>
 <li><strong>Replay</strong> one session: pick it in the Replay card (or double-click it in the Sessions window), then drag the scrubber or press <strong>Play</strong>. Markers appear as they happen and the trail grows. <strong>Stop</strong> shows every session again. The speed menu plays at 1x to 16x.</li>
@@ -251,32 +223,29 @@ recorder.SampleInterval = 1f;</code></pre>
 <p>Session files are UTF-8 text, so you can open them in any editor or read them in your own tools.</p>
 <ul>
 <li>Line 1 is a JSON header: format and version, Footfall version, session ID, scene and scene path, build version, Unity version, platform, whether it was the Editor or a development build, tester label and start time (UTC).</li>
-<li>Each later line is a record: a letter, then tab-separated fields. <code>T</code> declares a track, <code>P</code> is a position sample, <code>E</code> is an event with its tags, <code>S</code> lists the session tags from that time on (section 2), <code>C</code> notes that a cap was reached and <code>X</code> ends the session.</li>
-<li>Every file carries a format version (still 1 in 1.1). Later versions of Footfall will still read version 1 files. Footfall 1.0 reads 1.1 files: it sees the session tags on each event and skips the <code>S</code> lines.</li>
+<li>Each later line is a record: a letter, then tab-separated fields. <code>T</code> declares a track, <code>P</code> is a position sample, <code>E</code> is an event with its tags, <code>C</code> notes that a cap was reached and <code>X</code> ends the session.</li>
+<li>Every file carries a format version (1 for this release). Later versions of Footfall will still read version 1 files.</li>
 </ul>
-<p>To read sessions in your own Editor tools, use <code>SessionFile.Read(path)</code>, which returns a <code>SessionData</code> with the header, tracks, samples and events, and <code>SessionTagsAt(time)</code> for the session tags in force at any time.</p>
+<p>To read sessions in your own Editor tools, use <code>SessionFile.Read(path)</code>, which returns a <code>SessionData</code> with the header, tracks, samples and events.</p>
 <h2 id="12-what-has-been-tested">12. What has been tested</h2>
 <ul>
 <li><strong>Unity versions:</strong> 6000.0.85f2 and 6000.5.9f1, on Windows.</li>
-<li><strong>Render pipelines:</strong> Built-in, URP and HDRP (HDRP 17.5 on 6000.5.9f1). Footfall draws in the Editor only, with no shaders of its own, so it doesn't depend on the render pipeline.</li>
+<li><strong>Render pipelines:</strong> Built-in and URP. Footfall draws in the Editor only, with no shaders of its own, so it doesn't depend on the render pipeline.</li>
 <li><strong>Games:</strong> a 2D shooter, Unity's FPS Microgame (3D, several floors) and a 3D management game with up to 21 tracks at once, plus the Demo sample.</li>
-<li><strong>Recording:</strong> in the Editor's Play Mode, and in Windows development and release-with-recording builds, including the shared folder (section 5).</li>
-<li><strong>Proving Ground:</strong> 1.2.0, installed as a package and as an <code>Assets</code> folder, in Play Mode.</li>
+<li><strong>Recording:</strong> in the Editor's Play Mode. Development and release builds use the same code path, switched by the setting in section 10.</li>
 </ul>
 <h2 id="13-known-limitations">13. Known limitations</h2>
 <ul>
 <li>The density grid counts squares on a plane, split into floors by height. It is not a 3D volume.</li>
 <li>Very long trails are thinned to 2,000 points each when drawn. The file keeps every sample.</li>
 <li>Recording uses Unity's main thread and scaled game time; nothing is recorded while <code>Time.timeScale</code> is 0.</li>
-<li>Sessions are local files. The shared folder (section 5) copies them to a folder you choose; getting that folder to you is up to Dropbox, OneDrive or your network.</li>
-<li>The comparison shows per-play averages, not statistical tests.</li>
-<li>Comparing by tag splits movement by session tags only. Sessions recorded with Footfall 1.0 have none, so their movement counts only when comparing by build, tester or date.</li>
+<li>Sessions are local files. Collecting them from testers is up to you (section 5).</li>
 </ul>
 <h2 id="14-the-demo-sample">14. The Demo sample</h2>
-<p>The Demo sample is in <code>Assets/Footfall/Samples/Demo</code>, imported with the rest of Footfall. It has a small 3D level, &quot;The Crossing&quot;, built from Unity primitives, simulated players and twelve ready-made sessions from two builds of the level (in 1.1 the spike trap is fairer), so you can try the comparison too. Its README walks through the panel.</p>
+<p>The Demo sample is in <code>Assets/Footfall/Samples/Demo</code>, imported with the rest of Footfall. It has a small 3D level, &quot;The Crossing&quot;, built from Unity primitives, simulated players and eight ready-made sessions. Its README walks through the panel.</p>
 <h2 id="15-support">15. Support</h2>
 <p>Email support@exaweft.com with your Unity version, what you expected and what happened. A session file that shows the problem helps.</p>
-<footer>Footfall 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Footfall 1.0.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>
